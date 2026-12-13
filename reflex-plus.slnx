@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="reflex-plus/reflex-plus.vcxproj" Id="82bbdfb6-ca4d-47f7-bdf4-62ff15aa400f" />
+</Solution>
