@@ -3,12 +3,14 @@
 
 namespace
 {
+    // Window-local state used to refresh and draw the controller status.
     constexpr UINT_PTR kPollTimerId = 1;
-    constexpr UINT kPollMs = 16; // Approx. 60 Hz; for UI refresh, not a timing guarantee.
+    constexpr UINT kPollMs = 16; // Approx. 60 Hz - UI refresh rate
     std::string displayText = "Status: Waiting for controller";
     HFONT textFont = nullptr;
 }
 
+// Handles lifecycle, timer, and painting messages sent to the main window.
 LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
 {
     switch (msg)
@@ -68,6 +70,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
     return DefWindowProcW(hwnd, msg, wParam, lParam);
 }
 
+// Registers the window class, creates the main window, and runs its message loop.
 int RunWindow(HINSTANCE instance, int showCommand)
 {
     constexpr wchar_t className[] = L"GameInputLtRtWindowClass";
@@ -84,6 +87,7 @@ int RunWindow(HINSTANCE instance, int showCommand)
     ShowWindow(hwnd, showCommand);
     UpdateWindow(hwnd);
 
+    // Dispatch Windows messages until the application posts a quit message.
     MSG msg{};
     while (GetMessageW(&msg, nullptr, 0, 0) > 0)
     {
