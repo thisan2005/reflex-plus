@@ -8,6 +8,8 @@ namespace
     constexpr UINT kPollMs = 16; // Approx. 60 Hz - UI refresh rate
     std::string displayText = "Status: Waiting for controller";
     HFONT textFont = nullptr;
+    constexpr float kTriggerThreshold = 1.0f;
+    bool showPlus = false;
 }
 
 // Handles lifecycle, timer, and painting messages sent to the main window.
@@ -31,6 +33,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
             long long timestampUs = 0;
             if (ReadControllerTriggers(left, right, timestampUs))
             {
+                showPlus = left >= kTriggerThreshold || right >= kTriggerThreshold;
                 std::ostringstream text;
                 text << std::fixed << std::setprecision(5)
                     << "Status: Connected\r\nLT: " << left << "\r\nRT: " << right
@@ -38,7 +41,10 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
                 displayText = text.str();
             }
             else
+            {
+                showPlus = false;
                 displayText = "Status: Controller not connected";
+            }
             InvalidateRect(hwnd, nullptr, TRUE);
         }
         return 0;
@@ -56,6 +62,13 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
         rc.left += 20;
         rc.top += 16;
         DrawTextA(hdc, displayText.c_str(), -1, &rc, DT_LEFT | DT_TOP | DT_NOPREFIX);
+        if (showPlus)
+        {
+            RECT center{};
+            GetClientRect(hwnd, &center);
+            center.left = center.right * 2 / 3; // Keep the symbol clear of the status text.
+            DrawTextW(hdc, L"+", -1, &center, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+        }
         EndPaint(hwnd, &ps);
         return 0;
     }
