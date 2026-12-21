@@ -1,4 +1,5 @@
 #include <GameInput.h>
+#include "compensator.h"
 #include <chrono> // Monotonic timer
 #include <fstream>
 #include <cstdio>
@@ -18,6 +19,9 @@ namespace
     long long leftLatencyUs = -1, rightLatencyUs = -1;
     double leftTotalUs = 0.0, rightTotalUs = 0.0;
     unsigned long long leftCount = 0, rightCount = 0;
+    constexpr float kHalfTriggerPosition = 0.5f; //Trigger position to detect half position
+    long long leftHalfTimestampUs = -1;
+    long long rightHalfTimestampUs = -1;
     std::mutex averageMutex;
     std::condition_variable averageWake;
     std::thread averageThread;
@@ -33,7 +37,7 @@ namespace
             const auto ltSamples = leftCount;
             const auto rtSamples = rightCount;
             lock.unlock();
-            std::printf("\rLT avg:%.1f us (%llu)  RT avg:%.1f us (%llu)   ",
+            std::printf("\r Controller to Application Latency \n LT avg:%.1f us (%llu) \n RT avg:%.1f us (%llu)",
                 leftAvg, ltSamples, rightAvg, rtSamples);
             std::fflush(stdout);
             lock.lock();
@@ -44,6 +48,7 @@ namespace
 bool InitializeControllerInput()
 {
     havePrevious = false;
+    ResetTriggerCompensator();
     leftLatencyUs = rightLatencyUs = -1;
     leftTotalUs = rightTotalUs = 0.0;
     leftCount = rightCount = 0;
@@ -87,9 +92,32 @@ bool ReadControllerTriggers(float& left, float& right, long long& timestampUs)
     timestampUs = std::chrono::duration_cast<std::chrono::microseconds>(
         std::chrono::steady_clock::now().time_since_epoch()).count();
 
+    //Getting small measure to reference with LUT
+    UpdateTriggerCompensator(left, right, timestampUs);
+
 	//Detecting changes in trigger values to calculate average latency for each trigger.
     const bool leftChanged = havePrevious && left != previousLeft;
     const bool rightChanged = havePrevious && right != previousRight;
+    const bool leftReachedHalf =
+        havePrevious &&
+        previousLeft < kHalfTriggerPosition &&
+        left >= kHalfTriggerPosition;
+
+    const bool rightReachedHalf =
+        havePrevious &&
+        previousRight < kHalfTriggerPosition &&
+        right >= kHalfTriggerPosition;
+
+    //DEBUG ONLY
+    if (leftReachedHalf)
+    {
+        std::printf("LT reached 0.5 at %lld us\n", timestampUs);
+    }
+    if (rightReachedHalf)
+    {
+        std::printf("RT reached 0.5 at %lld us\n", timestampUs);
+    }
+
     if (leftChanged) leftLatencyUs = softwareLatency;
     if (rightChanged) rightLatencyUs = softwareLatency;
     {

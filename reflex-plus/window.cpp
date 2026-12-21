@@ -67,7 +67,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam)
             RECT center{};
             GetClientRect(hwnd, &center);
             center.left = center.right * 2 / 3; // Keep the symbol clear of the status text.
-            DrawTextW(hdc, L"+", -1, &center, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+			DrawTextW(hdc, L"+", -1, &center, DT_CENTER | DT_VCENTER | DT_SINGLELINE); // + Sign to measure detect display out latency
         }
         EndPaint(hwnd, &ps);
         return 0;

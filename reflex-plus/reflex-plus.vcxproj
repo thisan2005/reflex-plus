@@ -139,11 +139,13 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="compensator.cpp" />
     <ClCompile Include="controllerInput.cpp" />
     <ClCompile Include="window.cpp" />
     <ClCompile Include="main.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="compensator.h" />
     <ClInclude Include="controllerInput.h" />
     <ClInclude Include="window.h" />
   </ItemGroup>
